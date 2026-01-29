@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>College Poll Voting</title>
+    <link rel="stylesheet" href="./3.html">
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        h2 { color: #333; }
+        .question { margin-bottom: 20px; }
+        .option { margin-left: 20px; }
+        button { margin-top: 20px; padding: 10px 20px; font-size: 16px; }
+    </style>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        h2, h3 { color: #333; }
+        .question { margin-bottom: 20px; }
+        .option { margin-left: 20px; }
+        button { margin-top: 10px; padding: 10px 20px; font-size: 16px; margin-right: 10px; }
+        #qr-reader { width: 300px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h2>College Decision Poll</h2>
+    
+    <div id="poll"></div>
+    <button onclick="submitVote()">Submit Vote</button>
+
+    <div id="result" style="margin-top: 30px;"></div>
+
+<script>
+    // Step 1: Define Questions + Options
+    const pollData = [
+        {
+            question: "Which fest theme should we choose?",
+            options: ["Cultural", "Tech", "Sports", "Environment"]
+        },
+        {
+            question: "Which day should we hold the event?",
+            options: ["Monday", "Wednesday", "Friday", "Saturday"]
+        }
+    ];
+
+    // Step 2: Track votes (localStorage)
+    if(!localStorage.getItem("pollVotes")){
+        let votes = {};
+        pollData.forEach((q, i) => {
+            votes[i] = [0,0,0,0]; // 4 options each
+        });
+        localStorage.setItem("pollVotes", JSON.stringify(votes));
+        localStorage.setItem("hasVoted", "false");
+    }
+
+    // Step 3: Render Poll Questions
+    function renderPoll(){
+        let container = document.getElementById("poll");
+        pollData.forEach((q, qi) => {
+            let div = document.createElement("div");
+            div.className = "question";
+            div.innerHTML = `<strong>${q.question}</strong><br>`;
+            q.options.forEach((opt, oi) => {
+                div.innerHTML += `<label class="option">
+                    <input type="radio" name="q${qi}" value="${oi}" required> ${opt}
+                </label><br>`;
+            });
+            container.appendChild(div);
+        });
+    }
+
+    renderPoll();
+
+    // Step 4: Submit Vote
+    function submitVote(){
+        if(localStorage.getItem("hasVoted") === "true"){
+            alert("You have already voted!");
+            return;
+        }
+
+        let votes = JSON.parse(localStorage.getItem("pollVotes"));
+
+        pollData.forEach((q, qi) => {
+            let selected = document.querySelector(`input[name=q${qi}]:checked`);
+            if(selected){
+                let oi = parseInt(selected.value);
+                votes[qi][oi]++;
+            }
+        });
+
+        localStorage.setItem("pollVotes", JSON.stringify(votes));
+        localStorage.setItem("hasVoted", "true");
+
+        showResult();
+        alert("Vote Submitted Successfully!");
+    }
+
+    // Step 5: Show Results
+    function showResult(){
+        let votes = JSON.parse(localStorage.getItem("pollVotes"));
+        let resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = "<h3>Current Poll Results:</h3>";
+
+        pollData.forEach((q, qi) => {
+            resultDiv.innerHTML += `<strong>${q.question}</strong><br>`;
+            q.options.forEach((opt, oi) => {
+                resultDiv.innerHTML += `${opt}: ${votes[qi][oi]} votes<br>`;
+            });
+            resultDiv.innerHTML += "<br>";
+        });
+    }
+
+    // Optional: Show result on page load if voted
+    if(localStorage.getItem("hasVoted") === "true"){
+        showResult();
+    }
+</script>
+<h2>College Poll Voting</h2>
+
+    <!-- Section: Add Question (Admin / User can create) -->
+    <div>
+        <h3>Add a New Question</h3>
+        <input type="text" id="newQuestion" placeholder="Enter question" size="50"><br><br>
+        <input type="text" id="opt1" placeholder="Option 1">
+        <input type="text" id="opt2" placeholder="Option 2">
+        <input type="text" id="opt3" placeholder="Option 3">
+        <input type="text" id="opt4" placeholder="Option 4"><br><br>
+        <button onclick="addQuestion()">Add Question</button>
+    </div>
+
+    <hr>
+
+    <!-- Section: Poll -->
+    <div id="pollSection">
+        <h3>Vote Below</h3>
+        <div id="poll"></div>
+        <button onclick="submitVote()">Submit Vote</button>
+    </div>
+
+    <hr>
+
+    <!-- Section: QR Code Scanner -->
+    <div>
+        <h3>Scan QR to Open Poll</h3>
+        <div id="qr-reader"></div>
+    </div>
+
+    <!-- Section: Results -->
+    <div id="result" style="margin-top: 30px;"></div>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+    // ===== Step 1: Poll Data =====
+    let pollData = JSON.parse(localStorage.getItem("pollData")) || [
+        { question: "Which fest theme should we choose?", options: ["Cultural","Tech","Sports","Environment"] }
+    ];
+
+    // Initialize votes if not exist
+    if(!localStorage.getItem("pollVotes")){
+        let votes = pollData.map(q => Array(q.options.length).fill(0));
+        localStorage.setItem("pollVotes", JSON.stringify(votes));
+        localStorage.setItem("hasVoted", "false");
+    }
+
+    // ===== Step 2: Render Poll =====
+    function renderPoll(){
+        let container = document.getElementById("poll");
+        container.innerHTML = "";
+        pollData.forEach((q, qi) => {
+            let div = document.createElement("div");
+            div.className = "question";
+            div.innerHTML = `<strong>${q.question}</strong><br>`;
+            q.options.forEach((opt, oi) => {
+                div.innerHTML += `<label class="option">
+                    <input type="radio" name="q${qi}" value="${oi}" required> ${opt}
+                </label><br>`;
+            });
+            container.appendChild(div);
+        });
+    }
+
+    renderPoll();
+
+    // ===== Step 3: Add Question =====
+    function addQuestion(){
+        let q = document.getElementById("newQuestion").value.trim();
+        let o1 = document.getElementById("opt1").value.trim();
+        let o2 = document.getElementById("opt2").value.trim();
+        let o3 = document.getElementById("opt3").value.trim();
+        let o4 = document.getElementById("opt4").value.trim();
+        if(q && o1 && o2 && o3 && o4){
+            pollData.push({question:q, options:[o1,o2,o3,o4]});
+            localStorage.setItem("pollData", JSON.stringify(pollData));
+            // initialize votes for new question
+            let votes = JSON.parse(localStorage.getItem("pollVotes"));
+            votes.push([0,0,0,0]);
+            localStorage.setItem("pollVotes", JSON.stringify(votes));
+            renderPoll();
+            document.getElementById("newQuestion").value="";
+            document.getElementById("opt1").value="";
+            document.getElementById("opt2").value="";
+            document.getElementById("opt3").value="";
+            document.getElementById("opt4").value="";
+            alert("Question Added!");
+        } else {
+            alert("Please enter question and all 4 options");
+        }
+    }
+
+    // ===== Step 4: Submit Vote =====
+    function submitVote(){
+        if(localStorage.getItem("hasVoted") === "true"){
+            alert("You have already voted!");
+            return;
+        }
+
+        let votes = JSON.parse(localStorage.getItem("pollVotes"));
+
+        pollData.forEach((q, qi) => {
+            let selected = document.querySelector(`input[name=q${qi}]:checked`);
+            if(selected){
+                let oi = parseInt(selected.value);
+                votes[qi][oi]++;
+            }
+        });
+
+        localStorage.setItem("pollVotes", JSON.stringify(votes));
+        localStorage.setItem("hasVoted", "true");
+        showResult();
+        alert("Vote Submitted Successfully!");
+    }
+
+    // ===== Step 5: Show Results =====
+    function showResult(){
+        let votes = JSON.parse(localStorage.getItem("pollVotes"));
+        let resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = "<h3>Current Poll Results:</h3>";
+
+        pollData.forEach((q, qi) => {
+            resultDiv.innerHTML += `<strong>${q.question}</strong><br>`;
+            q.options.forEach((opt, oi) => {
+                resultDiv.innerHTML += `${opt}: ${votes[qi][oi]} votes<br>`;
+            });
+            resultDiv.innerHTML += "<br>";
+        });
+    }
+
+    // Show results if already voted
+    if(localStorage.getItem("hasVoted") === "true"){
+        showResult();
+    }
+
+    // ===== Step 6: QR Code Scanner =====
+    function onScanSuccess(decodedText, decodedResult) {
+        window.location.href = decodedText; // Open scanned URL
+    }
+
+    let html5QrcodeScanner = new Html5QrcodeScanner(
+        "qr-reader", { fps: 10, qrbox: 250 });
+    html5QrcodeScanner.render(onScanSuccess);
+
+</script>
+
+</body>
+</html>
